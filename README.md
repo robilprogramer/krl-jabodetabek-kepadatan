@@ -4,6 +4,16 @@ Aplikasi Streamlit Kelompok 3 · Data Science DS-3 · Universitas AMIKOM Yogyaka
 
 Aplikasi membandingkan delapan model peramalan volume bulanan dan empat strategi pengelolaan kepadatan di koridor Bogor–Manggarai. Sumber volume bulanan tersedia di [catatan data BPS](data/raw/SUMBER_DATA.md). Jumlah penumpang per gerbong, kedatangan saat jam sibuk dan waktu tunggu merupakan keluaran simulasi berdasarkan asumsi yang dijelaskan di aplikasi.
 
+## Laporan dan presentasi Kelompok 3
+
+| Materi | Berkas |
+| --- | --- |
+| Laporan proyek, evaluasi delapan model dan hasil pengujian | [PDF](docs/kelompok-3/Laporan-KRL.pdf) atau [Word](docs/kelompok-3/Laporan-KRL.docx) |
+| Presentasi 11 slide dengan catatan pembicara | [PowerPoint](docs/kelompok-3/Presentasi-KRL.pptx) |
+| Naskah per slide dengan pembagian untuk empat pembicara | [PDF](docs/kelompok-3/Naskah-Presentasi-KRL.pdf) atau [Word](docs/kelompok-3/Naskah-Presentasi-KRL.docx) |
+
+[Buka aplikasi Streamlit](https://krl-jabodetabek-kelompok3.streamlit.app/) atau [tonton video demonstrasi](https://drive.google.com/file/d/1Weo16fW4DYamUaeINvCO7aky5yi0gsUS/view).
+
 ## Menjalankan aplikasi
 
 Gunakan Python 3.12 dari direktori utama repositori.
