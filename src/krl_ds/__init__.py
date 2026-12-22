@@ -9,4 +9,4 @@ Tahapan (mengikuti alur pada README):
   5. simulation / scenarios    - simulasi strategi mitigasi kepadatan
 """
 
-__versi__ = "1.0.0"
+__versi__ = "1.1.0"

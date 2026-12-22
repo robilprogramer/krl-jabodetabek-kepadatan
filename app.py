@@ -11,14 +11,15 @@ from dataclasses import replace
 from pathlib import Path
 
 AKAR = Path(__file__).resolve().parent
-sys.path.insert(0, str(AKAR / "src"))
+if str(AKAR) not in sys.path:
+    sys.path.insert(0, str(AKAR))
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from krl_ds import dataio, evaluation as ev, forecasting as fc, plots, scenarios as sc  # noqa: E402
-from krl_ds.simulation import ParameterKoridor, simulasi, total_naik_puncak  # noqa: E402
+from src.krl_ds import dataio, evaluation as ev, forecasting as fc, plots, scenarios as sc  # noqa: E402
+from src.krl_ds.simulation import ParameterKoridor, simulasi, total_naik_puncak  # noqa: E402
 
 GAMBAR = AKAR / "docs" / "gambar"
 KONFIG = {"displayModeBar": False, "locale": "id"}      # locale "id": nama bulan Indonesia pada sumbu waktu
@@ -50,11 +51,13 @@ ASUMSI = [  # (parameter, nilai bawaan, keterangan) - seluruhnya asumsi, bukan d
 # ----------------------------------------------------------------------------- fungsi bersimpan (cache)
 @st.cache_data(show_spinner=False)
 def muat_data(interpolasi: bool = True, perbaiki_pencilan: bool = False):
+    """Hanya bulan lengkap yang boleh masuk dalam seri evaluasi."""
     return dataio.praolah(dataio.muat_mentah(), interpolasi=interpolasi, perbaiki_pencilan=perbaiki_pencilan)
 
 
 @st.cache_data(show_spinner=False)
 def evaluasi_model(jenis: str, model: tuple[str]):
+    """Evaluasi per bulan dengan parameter yang diestimasi pada data latih."""
     df, _ = muat_data()
     y = dataio.deret(df)
     awal = JENIS_EVALUASI[jenis]
@@ -66,6 +69,7 @@ def evaluasi_model(jenis: str, model: tuple[str]):
 
 @st.cache_data(show_spinner=False)
 def ramalan_model(jenis: str, model: str, horizon: int):
+    """Interval empiris berdasarkan galat pada masing-masing horizon."""
     df, _ = muat_data()
     y = dataio.deret(df)
     hasil, _ = evaluasi_model(jenis, SEMUA_MODEL)
@@ -79,6 +83,7 @@ def ramalan_model(jenis: str, model: str, horizon: int):
 @st.cache_data(show_spinner=False)
 def jalankan_simulasi(volume: float, hari: int, multak: float, headway: float, gerbong: int,
                       kapasitas: int, kepatuhan: float, ambang: float, replikasi: int, benih: int = 2026):
+    """Simulasikan lima zona asal dan terminal akhir khusus turun."""
     p = ParameterKoridor(volume_bulanan=volume, hari_dalam_bulan=hari, multak_sql=multak,
                          headway_menit=headway, jumlah_gerbong=gerbong, kapasitas_gerbong=kapasitas,
                          ambang_sesak=ambang)

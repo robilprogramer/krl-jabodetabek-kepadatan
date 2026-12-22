@@ -1,3 +1,4 @@
+# Streamlit Cloud. Gunakan requirements-pjj.txt untuk eksperimen dan pengujian.
 streamlit==1.68.0
 pandas==3.0.1
 numpy==2.3.5
