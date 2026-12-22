@@ -88,6 +88,14 @@ def test_halaman_simulasi_setelah_tombol_dijalankan():
 
 def test_halaman_dasbor_memberikan_rekomendasi():
     at = jalankan(skrip_dasbor)
+    assert any("200 replikasi" in el.value and "53,80%" in el.value for el in at.text_area)
+    import app
+    args = [32296833.333333243, 30, 1., 5., 10, 142, .6, .85, 200, 2026]
+    assert len(app.hasil_pjj(*args)[0]) == 800
+    for i in range(len(args)):
+        ubah = args.copy()
+        ubah[i] += 1
+        assert app.hasil_pjj(*ubah) is None
     assert not at.exception, str(at.exception)
     assert len(at.metric) >= 4, [m.label for m in at.metric]
     assert any("Kombinasi" in m.value for m in at.metric), [m.value for m in at.metric]

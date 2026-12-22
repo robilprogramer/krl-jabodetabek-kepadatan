@@ -83,6 +83,8 @@ class RataRataBergerak(ModelPeramal):
         self.ringkas = f"rata-rata {k} bulan terakhir"
 
     def fit(self, y):
+        if len(y) < self.k:
+            raise ValueError("Data belum memenuhi jendela rata-rata.")
         self.nilai = float(np.mean(y[-self.k:]))
         return self
 
@@ -120,7 +122,8 @@ def _ses(y, alpha, beta, gamma, phi, m, h):
         level_baru = alpha * (y[i] - s_lama) + (1 - alpha) * (level + phi * tren)
         tren = beta * (level_baru - level) + (1 - beta) * phi * tren if pakai_tren else 0.0
         if pakai_musim:
-            musim[pos] = gamma * (y[i] - level - phi * tren) + (1 - gamma) * s_lama
+            # Gunakan level dan tren sebelum pembaruan, yaitu pasangan[i] - s_lama.
+            musim[pos] = gamma * (y[i] - pasangan[i] + s_lama) + (1 - gamma) * s_lama
         level = level_baru
     ramalan = np.empty(h)
     for k in range(1, h + 1):
@@ -167,6 +170,8 @@ class HoltWinters(ModelPeramal):
 
     def fit(self, y):
         y = np.asarray(y, dtype=float)
+        if len(y) < 2 * MUSIM:
+            raise ValueError("Holt-Winters memerlukan dua musim penuh.")
         grid = [(a, b, g) for a in np.arange(0.1, 1.0, 0.1) for b in (0.02, 0.05, 0.1, 0.2)
                 for g in (0.05, 0.1, 0.2, 0.3)]
         self.alpha, self.beta, self.gamma = _cari_grid(y, grid, MUSIM, 1)
@@ -213,7 +218,7 @@ class RegresiTrenMusiman(ModelPeramal):
 
 
 def daftar_model() -> list[ModelPeramal]:
-    """Tujuh model pembanding yang dipakai aplikasi (contoh baru setiap panggilan)."""
+    """Delapan model pembanding yang dipakai aplikasi (contoh baru setiap panggilan)."""
     return [Naive(), SeasonalNaive(), Drift(), RataRataBergerak(3), RataRataBergerak(12),
             HoltDamped(), HoltWinters(), RegresiTrenMusiman()]
 

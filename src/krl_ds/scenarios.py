@@ -42,6 +42,8 @@ def jalankan_skenario(p: ParameterKoridor, kepatuhan: float = 0.6, replikasi: in
         benih = benih_dasar + r
         for nama in daftar:
             hasil = simulasi(replace(parameter_skenario(p, nama, kepatuhan), benih=benih))
+            if hasil["belum_terlayani"]:
+                raise RuntimeError("Antrean belum habis. Hasil terpotong tidak boleh dipakai untuk rekomendasi.")
             baris.append({"skenario": nama, "replikasi": r, **{m: hasil[m] for m in METRIK},
                           "terlayani": hasil["terlayani"], "total_penumpang": hasil["total_penumpang"]})
             if simpan_detail == nama and r == 0:

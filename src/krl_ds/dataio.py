@@ -70,7 +70,7 @@ def praolah(mentah: pd.DataFrame, interpolasi: bool = True, perbaiki_pencilan: b
     df["yoy_persen"] = y.pct_change(MUSIM) * 100
 
     ma12 = y.rolling(MUSIM).mean()                     # rata-rata bergerak 12 bulan terpusat
-    pusat = (ma12.shift(-6) + ma12.shift(-7)) / 2
+    pusat = (ma12.shift(-5) + ma12.shift(-6)) / 2
     rasio = (y / pusat).dropna()
     indeks = rasio.groupby(rasio.index.month).mean()
     indeks = indeks / indeks.mean()
@@ -95,4 +95,8 @@ def praolah(mentah: pd.DataFrame, interpolasi: bool = True, perbaiki_pencilan: b
 
 def deret(df: pd.DataFrame) -> np.ndarray:
     """Deret volume bulanan sebagai larik numpy (urut waktu)."""
+    if not df.index.equals(pd.date_range(df.index.min(), df.index.max(), freq="MS")):
+        raise ValueError("Pemodelan membutuhkan bulan berurutan tanpa celah.")
+    if df["jumlah_ribu"].isna().any() or not np.isfinite(pd.to_numeric(df["jumlah_ribu"], errors="coerce")).all():
+        raise ValueError("Interpolasi untuk eksplorasi saja. Lengkapi bulan aktual sebelum evaluasi.")
     return df["jumlah_penumpang"].to_numpy(dtype=float)

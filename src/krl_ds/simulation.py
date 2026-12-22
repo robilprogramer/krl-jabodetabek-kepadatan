@@ -35,9 +35,9 @@ class ParameterKoridor:
     koridor_share: float = 0.20                # pangsa koridor terhadap seluruh KRL Jabodetabek
     arah_share: float = 0.55                   # pangsa arah menuju pusat kota pada puncak pagi
     multak_sql: float = 1.0                    # pengali permintaan (1.0 = kondisi dasar)
-    stasiun: tuple = ("Bogor", "Bojonggede-Cibinong", "Depok", "Citayam", "Pasar Minggu", "Manggarai")
-    bobot_naik: tuple = (0.22, 0.12, 0.26, 0.16, 0.14, 0.10)   # pangsa naik per stasiun (jumlah 1)
-    laju_turun: tuple = (0.0, 0.0, 0.02, 0.03, 0.05, 1.0)      # pangsa turun dari muatan kereta
+    stasiun: tuple = ("Bogor", "Bojonggede", "Citayam", "Depok", "Pasar Minggu", "Manggarai")
+    bobot_naik: tuple = (22/90, 12/90, 16/90, 26/90, 14/90, 0.0)  # normalisasi 5 zona asal
+    laju_turun: tuple = (0.0, 0.0, 0.03, 0.02, 0.05, 1.0)      # pangsa turun dari muatan kereta
     waktu_tempuh_menit: tuple = (10, 10, 9, 10, 10)            # antar-stasiun teragregasi
     profil_puncak: tuple = PROFIL_PUNCAK                         # sebaran kedatangan per 15 menit
     headway_menit: float = 5.0
@@ -53,6 +53,8 @@ class ParameterKoridor:
 
 def bobot_posisi(n_gerbong: int, ketajaman: float = 1.0) -> np.ndarray:
     """Kebiasaan posisi: gerbong ujung (dekat tangga/escalator) lebih dipilih daripada gerbong tengah."""
+    if n_gerbong == 1:
+        return np.ones(1)
     posisi = np.arange(n_gerbong, dtype=float)
     pusat = (n_gerbong - 1) / 2
     w = 1 + ketajaman * ((posisi - pusat) / pusat) ** 2
@@ -95,6 +97,16 @@ def simulasi(p: ParameterKoridor) -> dict:
     """Jalankan satu replikasi simulasi dan kembalikan metrik kepadatan serta data untuk grafik."""
     rng = np.random.default_rng(p.benih)
     n_st, n_g, C = len(p.stasiun), p.jumlah_gerbong, p.kapasitas_gerbong
+    if (n_st < 2 or len(p.waktu_tempuh_menit) != n_st - 1
+            or len(p.bobot_naik) != n_st or len(p.laju_turun) != n_st):
+        raise ValueError("Panjang parameter stasiun atau segmen tidak sesuai.")
+    if p.bobot_naik[-1] != 0 or p.laju_turun[-1] != 1:
+        raise ValueError("Di terminal akhir semua penumpang turun dan tidak ada yang naik.")
+    for bobot in (p.bobot_naik, p.profil_puncak):
+        if min(bobot) < 0 or not np.isclose(sum(bobot), 1.0):
+            raise ValueError("Bobot permintaan harus nonnegatif dan berjumlah satu.")
+    if not 0 <= p.kepatuhan_panduan <= 1 or min(C, n_g, p.headway_menit, p.hari_dalam_bulan) <= 0:
+        raise ValueError("Parameter kapasitas, layanan atau kepatuhan tidak valid.")
     ambang = p.ambang_sesak * C
     q = p.kepatuhan_panduan
     durasi = len(p.profil_puncak) * 15.0
@@ -130,8 +142,7 @@ def simulasi(p: ParameterKoridor) -> dict:
         muat = [0] * n_g
         t_kereta = t0
         for s in range(n_st):
-            if s > 0:
-                t_kereta = max(t_kereta, berangkat_terakhir[s] + p.jeda_aman_detik / 60.0)
+            t_kereta = max(t_kereta, berangkat_terakhir[s] + p.jeda_aman_detik / 60.0)
             for j in range(n_g):                               # penumpang turun
                 if muat[j]:
                     muat[j] -= int(rng.binomial(muat[j], p.laju_turun[s]))

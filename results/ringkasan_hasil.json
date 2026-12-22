@@ -1,0 +1,582 @@
+{
+  "dibuat": "2026-12-22 16:14",
+  "data": {
+    "sumber": "BPS, tabel Jumlah Penumpang Kereta Api (ribu orang), baris Jabodetabek",
+    "bulan_awal": "Jan 2023",
+    "bulan_akhir": "Oct 2026",
+    "jumlah_bulan": 46,
+    "bulan_hilang": 0,
+    "nilai_kosong": 0,
+    "pencilan": 0,
+    "minimum_juta": 20.811,
+    "bulan_minimum": "Feb 2023",
+    "maksimum_juta": 32.467,
+    "bulan_maksimum": "Jul 2026",
+    "rata_rata_juta": 27.646413043478262,
+    "terakhir_juta": 32.312,
+    "pertumbuhan_2023_2024_persen": 12.809952868944041,
+    "pertumbuhan_2024_2025_persen": 6.321117524089304,
+    "pertumbuhan_jan_okt_2026_persen": 5.894019882600632,
+    "yoy_terakhir_persen": 1.6836076407464429,
+    "total_2023_juta": 290.891,
+    "total_2024_juta": 328.154,
+    "total_2025_juta": 348.897,
+    "total_2026_jan_okt_juta": 303.793,
+    "total_jan_okt_2025_juta": 286.884,
+    "indeks_musiman": {
+      "Jan": 0.9992230057549267,
+      "Feb": 0.9343937819089357,
+      "Mar": 0.9677224527542748,
+      "Apr": 0.9701146437677276,
+      "Mei": 0.9932652137293481,
+      "Jun": 0.9747559443006395,
+      "Jul": 1.0560707191829695,
+      "Agu": 1.0046460780791222,
+      "Sep": 0.9896514799071586,
+      "Okt": 1.0662699849771629,
+      "Nov": 1.0059719638524112,
+      "Des": 1.0379147317853237
+    }
+  },
+  "evaluasi_diperluas": {
+    "latih_awal": 24,
+    "bulan_uji": 22,
+    "periode_uji": "Jan 2025 - Okt 2026",
+    "tabel": [
+      {
+        "peringkat": 1,
+        "model": "Regresi Tren-Musiman",
+        "MAE": 0.8985454118,
+        "RMSE": 1.141346531,
+        "MAPE": 3.0828564938,
+        "jumlah_uji": 22
+      },
+      {
+        "peringkat": 2,
+        "model": "Holt-Winters Aditif",
+        "MAE": 1.0481493845,
+        "RMSE": 1.3112629857,
+        "MAPE": 3.6186416615,
+        "jumlah_uji": 22
+      },
+      {
+        "peringkat": 3,
+        "model": "Holt Damped",
+        "MAE": 1.0839193676,
+        "RMSE": 1.4107083354,
+        "MAPE": 3.6406477201,
+        "jumlah_uji": 22
+      },
+      {
+        "peringkat": 4,
+        "model": "Rata-rata Bergerak 3",
+        "MAE": 1.099530303,
+        "RMSE": 1.3933647144,
+        "MAPE": 3.6739722523,
+        "jumlah_uji": 22
+      },
+      {
+        "peringkat": 5,
+        "model": "Rata-rata Bergerak 12",
+        "MAE": 1.1332765152,
+        "RMSE": 1.5098404285,
+        "MAPE": 3.7007515829,
+        "jumlah_uji": 22
+      },
+      {
+        "peringkat": 6,
+        "model": "Naive",
+        "MAE": 1.4374090909,
+        "RMSE": 1.6829540452,
+        "MAPE": 4.7800715851,
+        "jumlah_uji": 22
+      },
+      {
+        "peringkat": 7,
+        "model": "Drift",
+        "MAE": 1.4619478082,
+        "RMSE": 1.7020963286,
+        "MAPE": 4.8861309831,
+        "jumlah_uji": 22
+      },
+      {
+        "peringkat": 8,
+        "model": "Seasonal Naive",
+        "MAE": 1.7114545455,
+        "RMSE": 1.9179891222,
+        "MAPE": 5.7419828,
+        "jumlah_uji": 22
+      }
+    ]
+  },
+  "evaluasi_replikasi_2024": {
+    "latih_awal": 12,
+    "bulan_uji": 12,
+    "tabel": [
+      {
+        "peringkat": 1,
+        "model": "Rata-rata Bergerak 3",
+        "MAE": 0.9768333333,
+        "RMSE": 1.2712144019,
+        "MAPE": 3.5455897788,
+        "jumlah_uji": 12
+      },
+      {
+        "peringkat": 2,
+        "model": "Holt Damped",
+        "MAE": 0.9972828084,
+        "RMSE": 1.28888841,
+        "MAPE": 3.6786528278,
+        "jumlah_uji": 12
+      },
+      {
+        "peringkat": 3,
+        "model": "Naive",
+        "MAE": 1.3428333333,
+        "RMSE": 1.5848086109,
+        "MAPE": 4.8779121031,
+        "jumlah_uji": 12
+      },
+      {
+        "peringkat": 4,
+        "model": "Drift",
+        "MAE": 1.4418832806,
+        "RMSE": 1.6305740741,
+        "MAPE": 5.2675665702,
+        "jumlah_uji": 12
+      },
+      {
+        "peringkat": 5,
+        "model": "Rata-rata Bergerak 12",
+        "MAE": 1.5192708333,
+        "RMSE": 1.819809438,
+        "MAPE": 5.4177963759,
+        "jumlah_uji": 12
+      },
+      {
+        "peringkat": 6,
+        "model": "Seasonal Naive",
+        "MAE": 3.10525,
+        "RMSE": 3.2273270287,
+        "MAPE": 11.4317784513,
+        "jumlah_uji": 12
+      }
+    ],
+    "dua_model_awal": [
+      {
+        "peringkat": 1,
+        "model": "Naive",
+        "MAE": 1.3428333333,
+        "RMSE": 1.5848086109,
+        "MAPE": 4.8779121031,
+        "jumlah_uji": 12
+      },
+      {
+        "peringkat": 2,
+        "model": "Seasonal Naive",
+        "MAE": 3.10525,
+        "RMSE": 3.2273270287,
+        "MAPE": 11.4317784513,
+        "jumlah_uji": 12
+      }
+    ]
+  },
+  "uji_akhir": [
+    {
+      "peringkat": 1,
+      "model": "Regresi Tren-Musiman",
+      "MAE": 1.1793262461,
+      "RMSE": 1.3767924347,
+      "MAPE": 3.8671249925,
+      "jumlah_uji": 6,
+      "terpilih": true
+    },
+    {
+      "peringkat": 2,
+      "model": "Naive",
+      "MAE": 1.6048333333,
+      "RMSE": 1.6793557793,
+      "MAPE": 5.2097899726,
+      "jumlah_uji": 6,
+      "terpilih": false
+    }
+  ],
+  "ramalan": {
+    "model": "Regresi Tren-Musiman",
+    "horizon": 6,
+    "bulan_pertama": "Nov 2026",
+    "nilai_juta": 32.29683333333324,
+    "bawah_95_juta": 30.05401041666668,
+    "atas_95_juta": 33.00118799242573,
+    "bawah_80_juta": 30.394989166666594,
+    "atas_80_juta": 32.50936000000014,
+    "perubahan_dari_bulan_terakhir_persen": -0.04693818601991806,
+    "lebar_selang_95_persen_dari_ramalan": 9.125283415068726,
+    "tabel": [
+      {
+        "bulan": "Nov 2026",
+        "ramalan_juta": 32.29683333333324,
+        "bawah_95_juta": 30.05401041666668,
+        "atas_95_juta": 33.00118799242573
+      },
+      {
+        "bulan": "Des 2026",
+        "ramalan_juta": 33.383499999999906,
+        "bawah_95_juta": 31.203460606060602,
+        "atas_95_juta": 34.05601111111353
+      },
+      {
+        "bulan": "Jan 2027",
+        "ramalan_juta": 32.17179166666658,
+        "bawah_95_juta": 29.773212291667203,
+        "atas_95_juta": 32.75721614583582
+      },
+      {
+        "bulan": "Feb 2027",
+        "ramalan_juta": 30.45029166666657,
+        "bawah_95_juta": 28.30482638888887,
+        "atas_95_juta": 31.041864285716066
+      },
+      {
+        "bulan": "Mar 2027",
+        "ramalan_juta": 32.043791666666564,
+        "bawah_95_juta": 29.910772348484837,
+        "atas_95_juta": 32.55296891414378
+      },
+      {
+        "bulan": "Apr 2027",
+        "ramalan_juta": 31.614541666666568,
+        "bawah_95_juta": 29.453928333334776,
+        "atas_95_juta": 32.15621880952593
+      }
+    ]
+  },
+  "simulasi": {
+    "parameter": {
+      "stasiun": [
+        "Bogor",
+        "Bojonggede",
+        "Citayam",
+        "Depok",
+        "Pasar Minggu",
+        "Manggarai"
+      ],
+      "bobot_naik": [
+        0.24444444444444444,
+        0.13333333333333333,
+        0.17777777777777778,
+        0.28888888888888886,
+        0.15555555555555556,
+        0.0
+      ],
+      "laju_turun": [
+        0.0,
+        0.0,
+        0.03,
+        0.02,
+        0.05,
+        1.0
+      ],
+      "volume_bulanan": 32296833.333333243,
+      "hari_dalam_bulan": 30,
+      "headway_menit": 5.0,
+      "cv_headway_awal": 0.3,
+      "cv_headway_rata": 0.05,
+      "jumlah_gerbong": 10,
+      "kapasitas_gerbong": 142,
+      "kepatuhan_panduan": 0.6,
+      "ambang_sesak": 0.85,
+      "replikasi": 200,
+      "benih_dasar": 2026,
+      "penumpang_naik_puncak": 37468.632911111,
+      "durasi_jendela_menit": 180,
+      "jumlah_kereta_puncak": 36
+    },
+    "ringkasan": [
+      {
+        "skenario": "Kondisi awal",
+        "replikasi": 200,
+        "penumpang_menit_sesak": 351749.26,
+        "penumpang_menit_sesak_ci": 7989.1690196829,
+        "p95_tunggu": 9.296491856,
+        "p95_tunggu_ci": 0.7007098326,
+        "rata_tunggu": 3.4057675151,
+        "rata_tunggu_ci": 0.1204670669,
+        "orang_tertinggal": 2902.375,
+        "orang_tertinggal_ci": 235.0535151497,
+        "pct_tertinggal": 7.7435827301,
+        "pct_tertinggal_ci": 0.6271496072,
+        "lf_gerbong_maks": 1.0,
+        "lf_gerbong_maks_ci": 0.0,
+        "ketidakmerataan": 0.0927966625,
+        "ketidakmerataan_ci": 0.0005576736
+      },
+      {
+        "skenario": "Panduan posisi gerbong",
+        "replikasi": 200,
+        "penumpang_menit_sesak": 271811.01,
+        "penumpang_menit_sesak_ci": 9639.3637427821,
+        "p95_tunggu": 9.0567762556,
+        "p95_tunggu_ci": 0.7083545847,
+        "rata_tunggu": 3.348527568,
+        "rata_tunggu_ci": 0.1204432161,
+        "orang_tertinggal": 2640.875,
+        "orang_tertinggal_ci": 244.8293145413,
+        "pct_tertinggal": 7.0456457811,
+        "pct_tertinggal_ci": 0.653316831,
+        "lf_gerbong_maks": 1.0,
+        "lf_gerbong_maks_ci": 0.0,
+        "ketidakmerataan": 0.0112669372,
+        "ketidakmerataan_ci": 0.0003941683
+      },
+      {
+        "skenario": "Pemerataan headway",
+        "replikasi": 200,
+        "penumpang_menit_sesak": 274775.965,
+        "penumpang_menit_sesak_ci": 1841.4777295884,
+        "p95_tunggu": 4.8664214178,
+        "p95_tunggu_ci": 0.0092337648,
+        "rata_tunggu": 2.5853665308,
+        "rata_tunggu_ci": 0.0065245556,
+        "orang_tertinggal": 504.91,
+        "orang_tertinggal_ci": 20.1744034137,
+        "pct_tertinggal": 1.3467927166,
+        "pct_tertinggal_ci": 0.0535919593,
+        "lf_gerbong_maks": 1.0,
+        "lf_gerbong_maks_ci": 0.0,
+        "ketidakmerataan": 0.0948327003,
+        "ketidakmerataan_ci": 0.0005278306
+      },
+      {
+        "skenario": "Kombinasi",
+        "replikasi": 200,
+        "penumpang_menit_sesak": 162519.45,
+        "penumpang_menit_sesak_ci": 3168.8855746041,
+        "p95_tunggu": 4.7875218666,
+        "p95_tunggu_ci": 0.0070551081,
+        "rata_tunggu": 2.5133404934,
+        "rata_tunggu_ci": 0.0039909075,
+        "orang_tertinggal": 43.71,
+        "orang_tertinggal_ci": 9.5648911253,
+        "pct_tertinggal": 0.116534507,
+        "pct_tertinggal_ci": 0.0255138467,
+        "lf_gerbong_maks": 0.9951760563,
+        "lf_gerbong_maks_ci": 0.0016331054,
+        "ketidakmerataan": 0.0107890192,
+        "ketidakmerataan_ci": 0.0004324913
+      }
+    ],
+    "perubahan_persen": [
+      {
+        "skenario": "Kondisi awal",
+        "penumpang_menit_sesak": 0.0,
+        "p95_tunggu": 0.0,
+        "orang_tertinggal": 0.0,
+        "lf_gerbong_maks": 0.0,
+        "ketidakmerataan": 0.0
+      },
+      {
+        "skenario": "Panduan posisi gerbong",
+        "penumpang_menit_sesak": -22.7259184568,
+        "p95_tunggu": -2.5785597854,
+        "orang_tertinggal": -9.0098626125,
+        "lf_gerbong_maks": 0.0,
+        "ketidakmerataan": -87.8584672223
+      },
+      {
+        "skenario": "Pemerataan headway",
+        "penumpang_menit_sesak": -21.8830012606,
+        "p95_tunggu": -47.65314171,
+        "orang_tertinggal": -82.6035574314,
+        "lf_gerbong_maks": 0.0,
+        "ketidakmerataan": 2.1940851839
+      },
+      {
+        "skenario": "Kombinasi",
+        "penumpang_menit_sesak": -53.7967897928,
+        "p95_tunggu": -48.5018441284,
+        "orang_tertinggal": -98.4939919893,
+        "lf_gerbong_maks": -0.4823943662,
+        "ketidakmerataan": -88.3734835362
+      }
+    ],
+    "uji_beda_berpasangan": {
+      "Panduan posisi gerbong": {
+        "penumpang_menit_sesak": {
+          "replikasi": 200,
+          "selisih_rata": -79938.25,
+          "ci95_bawah": -82874.83975,
+          "ci95_atas": -77000.037,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 1.0
+        },
+        "p95_tunggu": {
+          "replikasi": 200,
+          "selisih_rata": -0.23971560045695292,
+          "ci95_bawah": -0.3140570457181869,
+          "ci95_atas": -0.1627039037292523,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 0.88
+        },
+        "orang_tertinggal": {
+          "replikasi": 200,
+          "selisih_rata": -261.5,
+          "ci95_bawah": -285.85012500000005,
+          "ci95_atas": -237.384875,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 0.93
+        },
+        "ketidakmerataan": {
+          "replikasi": 200,
+          "selisih_rata": -0.08152972528540596,
+          "ci95_bawah": -0.08194841643824817,
+          "ci95_atas": -0.08109680168834604,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 1.0
+        }
+      },
+      "Pemerataan headway": {
+        "penumpang_menit_sesak": {
+          "replikasi": 200,
+          "selisih_rata": -76973.295,
+          "ci95_bawah": -83705.8175,
+          "ci95_atas": -70359.693375,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 0.97
+        },
+        "p95_tunggu": {
+          "replikasi": 200,
+          "selisih_rata": -4.430070438214996,
+          "ci95_bawah": -5.15855739830816,
+          "ci95_atas": -3.7656656683583365,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 1.0
+        },
+        "orang_tertinggal": {
+          "replikasi": 200,
+          "selisih_rata": -2397.465,
+          "ci95_bawah": -2623.602875,
+          "ci95_atas": -2182.0466250000004,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 0.995
+        },
+        "ketidakmerataan": {
+          "replikasi": 200,
+          "selisih_rata": 0.002036037822585469,
+          "ci95_bawah": 0.0014172941621584652,
+          "ci95_atas": 0.002663435113381916,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 0.305
+        }
+      },
+      "Kombinasi": {
+        "penumpang_menit_sesak": {
+          "replikasi": 200,
+          "selisih_rata": -189229.81,
+          "ci95_bawah": -195686.173,
+          "ci95_atas": -182930.55337500002,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 1.0
+        },
+        "p95_tunggu": {
+          "replikasi": 200,
+          "selisih_rata": -4.508969989427776,
+          "ci95_bawah": -5.2393226018025185,
+          "ci95_atas": -3.8426515429300143,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 1.0
+        },
+        "orang_tertinggal": {
+          "replikasi": 200,
+          "selisih_rata": -2858.665,
+          "ci95_bawah": -3093.0370000000003,
+          "ci95_atas": -2635.2745,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 1.0
+        },
+        "ketidakmerataan": {
+          "replikasi": 200,
+          "selisih_rata": -0.08200764323588217,
+          "ci95_bawah": -0.08267844408683797,
+          "ci95_atas": -0.08132441794757568,
+          "metode": "bootstrap persentil 10000 pasangan replikasi, seed 2026",
+          "fraksi_replikasi_lebih_baik": 1.0
+        }
+      }
+    },
+    "rekomendasi": {
+      "skenario": "Kombinasi",
+      "penurunan_sesak_persen": 53.796789792820036,
+      "penurunan_p95_persen": 48.50184412840042,
+      "penurunan_tertinggal_persen": 98.4939919893191
+    },
+    "benih_replikasi_wakil": 2177,
+    "satu_replikasi": {
+      "Kondisi awal": {
+        "total_penumpang": 37589,
+        "jumlah_kereta": 54,
+        "p95_tunggu": 7.378971542102062,
+        "orang_tertinggal": 2768,
+        "pct_tertinggal": 7.36385644736492,
+        "penumpang_menit_sesak": 351697.0,
+        "lf_gerbong_maks": 1.0,
+        "beban_segmen_rata": [
+          167.57407407407408,
+          258.98148148148147,
+          376.5740740740741,
+          571.4074074074074,
+          652.5555555555555
+        ],
+        "beban_segmen_maks": [
+          533.0,
+          866.0,
+          1303.0,
+          1420.0,
+          1420.0
+        ],
+        "stasiun": [
+          "Bogor",
+          "Bojonggede",
+          "Citayam",
+          "Depok",
+          "Pasar Minggu",
+          "Manggarai"
+        ],
+        "terlayani": 37589
+      },
+      "Kombinasi": {
+        "total_penumpang": 37589,
+        "jumlah_kereta": 53,
+        "p95_tunggu": 4.780000812758109,
+        "orang_tertinggal": 0,
+        "pct_tertinggal": 0.0,
+        "penumpang_menit_sesak": 170280.0,
+        "lf_gerbong_maks": 1.0,
+        "beban_segmen_rata": [
+          170.73584905660377,
+          263.8679245283019,
+          383.8490566037736,
+          582.566037735849,
+          665.6037735849056
+        ],
+        "beban_segmen_maks": [
+          387.0,
+          597.0,
+          852.0,
+          1266.0,
+          1415.0
+        ],
+        "stasiun": [
+          "Bogor",
+          "Bojonggede",
+          "Citayam",
+          "Depok",
+          "Pasar Minggu",
+          "Manggarai"
+        ],
+        "terlayani": 37589
+      }
+    }
+  },
+  "waktu_detik": 121.6
+}

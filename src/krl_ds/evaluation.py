@@ -27,13 +27,20 @@ def uji_bergulir(y, model, latih_awal: int, langkah: int = 1) -> pd.DataFrame:
     ``langkah`` bulan berikutnya. Contoh latih bertambah satu bulan setiap kali (jendela berkembang)."""
     y = np.asarray(y, dtype=float)
     n = len(y)
+    if not np.isfinite(y).all() or latih_awal < 1 or langkah < 1:
+        raise ValueError("Periksa data dan panjang pelatihan atau horizon.")
     baris = []
     for asal in range(latih_awal - 1, n - 1):
         try:
             m = model.fit(y[: asal + 1])
             r = m.ramal(langkah)
         except ValueError:
-            continue
+            if ((isinstance(model, fc.HoltWinters) and asal+1 < 24)
+                    or (isinstance(model, fc.RegresiTrenMusiman) and asal+1 < 14)
+                    or (isinstance(model, fc.SeasonalNaive) and asal+1 < model.m)
+                    or (isinstance(model, fc.RataRataBergerak) and asal+1 < model.k)):
+                continue
+            raise
         for k in range(langkah):
             if asal + 1 + k < n:
                 baris.append({"model": model.nama, "asal": asal, "langkah": k + 1,
@@ -61,9 +68,11 @@ def ringkas(hasil: pd.DataFrame, hanya_bersama: bool = True) -> pd.DataFrame:
     (adil), karena model dengan kebutuhan data latih lebih panjang punya bulan uji lebih sedikit.
     """
     if hanya_bersama and not hasil.empty:
-        per_model = hasil.groupby("model")["indeks_target"].apply(set)
-        bersama = set.intersection(*per_model.tolist())
-        hasil = hasil[hasil["indeks_target"].isin(bersama)]
+        # Bandingkan pasangan asal dan horizon yang identik.
+        jumlah = hasil.groupby(["asal", "langkah"])["model"].transform("nunique")
+        hasil = hasil[jumlah == hasil["model"].nunique()]
+        if hasil.empty:
+            raise ValueError("Tidak ada pasangan asal dan horizon yang sama.")
     baris = []
     for nama, bagian in hasil.groupby("model", sort=False):
         mk = metrik(bagian["aktual"], bagian["prediksi"])
@@ -79,26 +88,40 @@ def pilih_model(tabel_ringkas: pd.DataFrame) -> str:
     return str(tabel_ringkas.loc[0, "model"])
 
 
-def ramal_akhir(y, model, h: int, galat_bergulir: np.ndarray | None = None, tingkat=(80, 95)):
-    """Ramalan h bulan ke depan dengan interval dari kuantil galat uji bergulir.
+def ramal_akhir(y, model, h: int, galat_bergulir=None, tingkat=(80, 95), *, latih_awal=24):
+    """Kuantil galat aktual dikurangi ramalan, dihitung terpisah untuk tiap horizon.
 
-    ``galat_bergulir`` adalah selisih aktual - prediksi pada uji bergulir; bila tidak tersedia,
-    interval dihitung dari simpangan baku galat pasangan satu langkah di dalam contoh.
+    Vektor galat yang diberikan pemanggil hanya berlaku untuk langkah pertama.
+    Sampel kecil dan bertumpang tindih, sehingga cakupan nominal tidak dijamin.
     """
     y = np.asarray(y, dtype=float)
+    riwayat = uji_bergulir(y, model, latih_awal, h)
     model.fit(y)
     titik = np.asarray(model.ramal(h), dtype=float)
-    if galat_bergulir is not None and len(galat_bergulir) >= 5:
-        galat = np.asarray(galat_bergulir, dtype=float)
-    elif hasattr(model, "pasangan"):
-        galat = y - np.asarray(model.pasangan, dtype=float)
-    else:
-        galat = y[1:] - y[:-1]            # pembanding sederhana: galat cara naif di dalam contoh
-    hasil = pd.DataFrame({"langkah": np.arange(1, h + 1), "ramalan": titik})
-    for p in tingkat:
-        bawah = np.quantile(galat, (100 - p) / 2 / 100)
-        atas = np.quantile(galat, 1 - (100 - p) / 2 / 100)
-        faktor = np.sqrt(np.arange(1, h + 1))
-        hasil[f"bawah_{p}"] = titik + bawah * faktor
-        hasil[f"atas_{p}"] = titik + atas * faktor
-    return hasil, model
+    baris = []
+    for k, nilai in enumerate(titik, 1):
+        if k == 1 and galat_bergulir is not None:
+            galat = np.asarray(galat_bergulir, dtype=float)
+        elif not riwayat.empty:
+            sub = riwayat[riwayat.langkah == k]
+            galat = (sub.aktual - sub.prediksi).to_numpy()
+        else:
+            galat = np.array([])
+        row = {"langkah": k, "ramalan": nilai, "n_galat": len(galat)}
+        for p in tingkat:
+            lo = (1 - p / 100) / 2
+            q = np.quantile(galat, [lo, 1-lo]) if len(galat) >= 5 else [np.nan, np.nan]
+            row[f"bawah_{p}"], row[f"atas_{p}"] = nilai + np.asarray(q)
+        baris.append(row)
+    return pd.DataFrame(baris), model
+
+
+def validasi_waktu(hasil, awal_uji):
+    """Pilih dengan data sebelum awal_uji, bekukan nama dan ukur pada periode akhir."""
+    satu = hasil[hasil.langkah == 1]
+    valid = ringkas(satu[satu.indeks_target < awal_uji])
+    nama = pilih_model(valid)
+    akhir = satu[satu.indeks_target >= awal_uji]
+    uji = ringkas(akhir[akhir.model.isin([nama, "Naive"])])
+    uji["terpilih"] = uji.model == nama
+    return valid, uji

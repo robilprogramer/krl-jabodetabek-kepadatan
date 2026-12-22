@@ -6,6 +6,7 @@ Jalankan dari folder ini:  streamlit run app.py
 from __future__ import annotations
 
 import sys
+import hashlib
 from dataclasses import replace
 from pathlib import Path
 
@@ -37,8 +38,8 @@ ASUMSI = [  # (parameter, nilai bawaan, keterangan) - seluruhnya asumsi, bukan d
     ("arah_share", "0,55", "Pangsa arah menuju pusat kota pada puncak pagi."),
     ("profil_puncak", "lonceng", "Sebaran kedatangan per 15 menit dalam tiga jam puncak (puncak 12% per interval)."),
     ("waktu_tempuh_menit", "10, 10, 9, 10, 10", "Waktu tempuh antar-zona stasiun teragregasi (menit)."),
-    ("bobot_naik", "0,22 0,12 0,26 0,16 0,14 0,10", "Pangsa penumpang naik per stasiun (jumlah 1)."),
-    ("laju_turun", "0 0 0,02 0,03 0,05 1,0", "Pangsa penumpang turun dari muatan kereta di tiap stasiun."),
+    ("bobot_naik", "22/90, 12/90, 16/90, 26/90, 14/90, 0", "Urutan zona Bogor, Bojonggede, Citayam, Depok, Pasar Minggu, Manggarai. Terminal akhir hanya melayani penumpang turun."),
+    ("laju_turun", "0 0 0,03 0,02 0,05 1,0", "Pangsa penumpang turun dari muatan kereta di tiap stasiun."),
     ("kapasitas_gerbong", "142", "Kapasitas duduk + berdiri per gerbong (10 gerbong = 1.420, mengikuti Erlangga dkk., 2020)."),
     ("dwell_dasar_detik", "30", "Waktu berhenti dasar kereta (Han dkk., 2025), ditambah 0,02 detik per penumpang naik."),
     ("jeda_aman_detik", "60", "Jarak minimal keberangkatan kereta berikutnya di stasiun yang sama."),
@@ -220,6 +221,7 @@ def halaman_data():
     st.title("1 · Data & Pra-pemrosesan")
     a, b = st.columns([1, 4])
     interpolasi = a.toggle("Interpolasi bulan hilang", value=True)
+    st.caption("Opsi pengolahan di halaman ini hanya untuk eksplorasi. Evaluasi dan ramalan menggunakan bulan aktual lengkap.")
     perbaiki = b.toggle("Perbaiki pencilan (batasi lompatan bulanan pada 3 simpangan baku)", value=False)
     df, lap = muat_data(interpolasi, perbaiki)
     k1, k2, k3, k4 = st.columns(4)
@@ -251,7 +253,11 @@ def halaman_evaluasi():
     st.title("2 · Pemodelan & Evaluasi")
     jenis = st.radio("Periode evaluasi", list(JENIS_EVALUASI), horizontal=True,
                      help="Uji bergulir (rolling origin): model dilatih ulang setiap bulan pada data yang tersedia, lalu meramal bulan berikutnya.")
-    pilihan = st.multiselect("Model yang dibandingkan", SEMUA_MODEL, default=list(SEMUA_MODEL))
+    tersedia = SEMUA_MODEL
+    if JENIS_EVALUASI[jenis] == 12:
+        tersedia = tuple(m for m in SEMUA_MODEL if m not in ("Holt-Winters Aditif", "Regresi Tren-Musiman"))
+        st.caption("Uji 2024 hanya mencakup model yang dapat dilatih dari 12 bulan pertama.")
+    pilihan = st.multiselect("Model yang dibandingkan", tersedia, default=list(tersedia))
     if len(pilihan) < 1:
         st.info("Pilih minimal satu model."); return
     with st.spinner("Menjalankan uji bergulir..."):
@@ -269,6 +275,11 @@ def halaman_evaluasi():
         st.dataframe(t, width="stretch", hide_index=True)
         st.caption("Peringkat dihitung pada bulan uji yang sama untuk semua model agar adil. "
                    "MAE = rata-rata galat mutlak; MAPE = galat persentase rata-rata.")
+    if jenis == DIPERLUAS and len(pilihan) == len(SEMUA_MODEL):
+        _, uji = ev.validasi_waktu(hasil, 40)
+        with st.expander("Pemeriksaan tambahan pada Mei–Oktober 2026"):
+            st.write("Pilih model dengan MAE Januari 2025–April 2026 terendah. Bekukan jenis model, lalu latih ulang tiap bulan menggunakan data yang tersedia sebelum target. Pemisahan ini retrospektif.")
+            st.dataframe(uji.rename(columns={"MAE":"MAE (juta)", "RMSE":"RMSE (juta)", "MAPE":"MAPE (%)"}), hide_index=True)
     indeks_bulan = list(muat_data()[0].index)      # label bulan untuk indeks target
     st.plotly_chart(plots.aktual_vs_prediksi(hasil, indeks_bulan, pilihan), width="stretch", config=KONFIG)
     with st.expander("Parameter model hasil pelatihan pada seluruh data"):
@@ -301,14 +312,14 @@ def halaman_ramalan():
         kartu(f"Ramalan {bulan_tahun(ram['bulan'].iloc[0])}", f"{angka(ram['ramalan'].iloc[0] / 1e6, 2)} juta",
               "dibanding bulan terakhir", delta=f"{naik:+.1f}%".replace(".", ",") if abs(naik) >= 0.05 else "0,0%")
     with k2:
-        st.metric("Batas bawah 95%", f"{angka(ram['bawah_95'].iloc[0] / 1e6, 2)} juta")
+        st.metric("Kuantil empiris 2,5%", f"{angka(ram['bawah_95'].iloc[0] / 1e6, 2)} juta")
     with k3:
-        st.metric("Batas atas 95%", f"{angka(atas, 2)} juta")
-    t = pd.DataFrame({"Bulan": [bulan_tahun(t) for t in ram["bulan"]], "Ramalan": ram["ramalan"].map(lambda v: angka(v, 0)),
+        st.metric("Kuantil empiris 97,5%", f"{angka(atas, 2)} juta")
+    t = pd.DataFrame({"Bulan": [bulan_tahun(t) for t in ram["bulan"]], "Jumlah galat": ram["n_galat"], "Ramalan": ram["ramalan"].map(lambda v: angka(v, 0)),
                       "Bawah 80%": ram["bawah_80"].map(lambda v: angka(v, 0)), "Atas 80%": ram["atas_80"].map(lambda v: angka(v, 0)),
                       "Bawah 95%": ram["bawah_95"].map(lambda v: angka(v, 0)), "Atas 95%": ram["atas_95"].map(lambda v: angka(v, 0))})
     st.dataframe(t, width="stretch", hide_index=True)
-    st.caption("Selang ketidakpastian dihitung dari kuantil galat uji bergulir model yang sama dan dilebarkan sebanding akar horizon.")
+    st.caption("Rentang empiris 80% dan 95% menggunakan kuantil galat historis sesuai horizon. Sampel terbatas dan saling tumpang tindih, sehingga cakupan pada masa depan belum terjamin.")
     st.download_button("⬇️ Unduh ramalan (CSV)", ram.to_csv(index=False).encode(), "ramalan_volume_krl.csv", "text/csv")
     st.info(f"Dasbor Keputusan selalu memakai ramalan bulan pertama dari model terbaik ({terbaik}). "
             "Pilihan model di halaman ini digunakan untuk membandingkan ramalan.")
@@ -352,7 +363,7 @@ def halaman_simulasi():
     rec = sc.rekomendasi(ring)
     if rec is not None:
         dasar = ring.set_index("skenario").loc["Kondisi awal"]
-        st.success(f"Rekomendasi: **{rec.name}** - penumpang-menit sesak turun {angka(100 * (1 - rec['penumpang_menit_sesak'] / dasar['penumpang_menit_sesak']), 1)}% "
+        st.success(f"Rekomendasi: **{rec.name}** - penumpang-menit sesak turun {angka(100 * (1 - rec['penumpang_menit_sesak'] / dasar['penumpang_menit_sesak']), 2)}% "
                    f"tanpa memperburuk P95 waktu tunggu ({angka(rec['p95_tunggu'], 1)} menit) dan penumpang tertinggal.")
     else:
         st.warning("Tidak ada skenario yang mengurangi kepadatan tanpa menambah P95 waktu tunggu atau jumlah penumpang tertinggal.")
@@ -368,6 +379,21 @@ def grafik_perubahan(ring):
         st.caption("Persentase perubahan tidak ditampilkan untuk metrik yang bernilai nol pada kondisi awal.")
 
 
+def hasil_pjj(volume, hari, multak, headway, gerbong, kapasitas, kepatuhan, ambang, replikasi, benih):
+    """Gunakan arsip November 2026 hanya jika seluruh parameter dan isi CSV cocok."""
+    if (hari, multak, headway, gerbong, kapasitas, kepatuhan, ambang, replikasi, benih) != (
+            30, 1.0, 5.0, 10, 142, 0.6, 0.85, 200, 2026):
+        return None
+    berkas = AKAR / "results" / "simulasi_per_replikasi.csv"
+    if not np.isclose(volume, 32296833.333333243, rtol=0, atol=1e-5) or not berkas.is_file():
+        return None
+    data = berkas.read_text(encoding="utf-8")
+    if hashlib.sha256(data.encode()).hexdigest() != "5e06581fad3749a3fd1f42bc431c4550b73559ea228c26e8460692623c2174cf":
+        return None
+    panjang = pd.read_csv(berkas)
+    return panjang, sc.ringkas(panjang)
+
+
 def halaman_dasbor():
     st.title("5 · Dasbor Keputusan")
     _, tabel = evaluasi_model(DIPERLUAS, SEMUA_MODEL)
@@ -377,14 +403,19 @@ def halaman_dasbor():
     volume = float(ram["ramalan"].iloc[0])
     hari = target.days_in_month
     st.subheader(f"Bulan target: {bulan_tahun(target)}")
-    p, kepatuhan, replikasi, benih, kirim = parameter_input("dasbor", volume, hari, replikasi_bawaan=60)
+    p, kepatuhan, replikasi, benih, kirim = parameter_input("dasbor", volume, hari, replikasi_bawaan=200)
     if kirim or "dasbor" not in st.session_state:
         st.session_state["dasbor"] = dict(volume=volume, hari=hari, multak=p.multak_sql, headway=p.headway_menit,
                                           gerbong=p.jumlah_gerbong, kapasitas=p.kapasitas_gerbong, kepatuhan=kepatuhan,
                                           ambang=p.ambang_sesak, replikasi=replikasi, benih=benih)
     s = st.session_state["dasbor"]
-    with st.spinner("Menghitung..."):
-        panjang, ring, _ = jalankan_simulasi(**s)
+    arsip = hasil_pjj(**s)
+    if arsip is not None:
+        panjang, ring = arsip
+        st.caption("Eksperimen PJJ · 200 replikasi per skenario dari arsip penelitian. Ubah parameter dan jalankan untuk menghitung skenario baru.")
+    else:
+        with st.spinner("Menghitung..."):
+            panjang, ring, _ = jalankan_simulasi(**s)
     dasar = ring.set_index("skenario").loc["Kondisi awal"]
     rec = sc.rekomendasi(ring)
     k1, k2, k3, k4 = st.columns(4)
@@ -397,7 +428,7 @@ def halaman_dasbor():
     with k4:
         if rec is not None:
             kartu("Skenario terpilih", rec.name,
-                  delta=f"-{angka(100 * (1 - rec['penumpang_menit_sesak'] / dasar['penumpang_menit_sesak']), 1)}% sesak")
+                  delta=f"-{angka(100 * (1 - rec['penumpang_menit_sesak'] / dasar['penumpang_menit_sesak']), 2)}% sesak")
         else:
             kartu("Skenario terpilih", "belum ada", "ubah parameter")
     a, b = st.columns([3, 2])
@@ -413,12 +444,21 @@ def halaman_dasbor():
                    f"{s['gerbong']} gerbong, dan kepatuhan panduan {angka(100 * s['kepatuhan'], 0)}%, simulasi {s['replikasi']} replikasi memberi hasil: "
                    f"kondisi awal {angka(dasar['penumpang_menit_sesak'] / 1000, 1)} ribu penumpang-menit sesak, P95 tunggu {angka(dasar['p95_tunggu'], 1)} menit, "
                    f"{angka(dasar['orang_tertinggal'], 0)} penumpang tertinggal. Skenario {rec.name} menurunkan penumpang-menit sesak "
-                   f"{angka(100 * (1 - rec['penumpang_menit_sesak'] / dasar['penumpang_menit_sesak']), 1)}% menjadi {angka(rec['penumpang_menit_sesak'] / 1000, 1)} ribu "
+                   f"{angka(100 * (1 - rec['penumpang_menit_sesak'] / dasar['penumpang_menit_sesak']), 2)}% menjadi {angka(rec['penumpang_menit_sesak'] / 1000, 1)} ribu "
                    f"dengan P95 tunggu {angka(rec['p95_tunggu'], 1)} menit dan {angka(rec['orang_tertinggal'], 0)} penumpang tertinggal.")
         st.text_area("Teks ringkasan (dapat disalin)", ringkas, height=150)
     else:
         st.warning("Tidak ada skenario yang mengurangi kepadatan tanpa menambah P95 waktu tunggu atau jumlah penumpang tertinggal.")
     st.download_button("⬇️ Unduh hasil simulasi (CSV)", panjang.to_csv(index=False).encode(), "hasil_simulasi_skenario.csv", "text/csv")
+
+    if arsip is not None and (AKAR / "results/sensitivitas_permintaan.csv").exists():
+        st.subheader("Uji sensitivitas permintaan")
+        st.write("Eksperimen terpisah ini memakai 40 pasangan per tingkat permintaan. "
+                 "Semakin tinggi permintaan, semakin kecil persentase penurunan sesak pada skenario kombinasi.")
+        sens = pd.read_csv(AKAR / "results/sensitivitas_permintaan.csv")
+        for kolom, baris in zip(st.columns(len(sens)), sens.itertuples()):
+            kolom.metric(f"Permintaan {baris.pengali:.0%}", f"{angka(baris.turun_persen)}% penurunan")
+        st.caption("Hasil simulasi bergantung pada asumsi. Dampak operasional perlu diuji di lapangan.")
 
 
 def halaman_metode():
